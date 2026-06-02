@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connect to QuickBooks — Littlejohn Partners</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site"><span class="dot"></span><strong>Littlejohn Partners</strong></header>
+
+    <h1>Connect / Reconnect to QuickBooks</h1>
+    <p class="muted">Authorize the application to access your QuickBooks Online company.
+    You'll sign in on Intuit's secure page and approve access.</p>
+
+    <div class="card">
+      <label for="clientId">App Client ID <span class="muted">(not secret — safe to enter here)</span></label>
+      <input id="clientId" placeholder="ABxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+
+      <label for="env">Environment</label>
+      <select id="env">
+        <option value="production">Production (real company data)</option>
+        <option value="sandbox">Sandbox (test company)</option>
+      </select>
+
+      <div style="margin-top:20px">
+        <button id="go" class="btn">Sign in with Intuit &amp; authorize</button>
+      </div>
+      <p class="muted" style="margin-top:14px"><small>Redirect URI used:
+      <code id="redir"></code></small></p>
+    </div>
+
+    <div class="banner warn">
+      The Client ID is a public identifier and is safe to type here. Your <strong>Client Secret</strong>
+      is never entered on this site — it stays on the operator's machine.
+    </div>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="eula.html">EULA</a>
+    </nav>
+  </div>
+
+  <script>
+    // Static-only flow: we build the Intuit authorization URL in the browser.
+    // The Client ID is public; the Client Secret is NEVER used here.
+    const REDIRECT_URI = location.origin + location.pathname.replace(/connect\.html$/, "callback.html");
+    const SCOPE = "com.intuit.quickbooks.accounting";
+    const AUTH_ENDPOINT = "https://appcenter.intuit.com/connect/oauth2";
+
+    document.getElementById("redir").textContent = REDIRECT_URI;
+
+    // Allow prefilling via ?client_id=...&env=...
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("client_id")) document.getElementById("clientId").value = qs.get("client_id");
+    if (qs.get("env")) document.getElementById("env").value = qs.get("env");
+
+    document.getElementById("go").addEventListener("click", () => {
+      const clientId = document.getElementById("clientId").value.trim();
+      if (!clientId) { alert("Enter your app Client ID first."); return; }
+      const state = crypto.randomUUID();
+      sessionStorage.setItem("qbo_oauth_state", state);
+      const url = new URL(AUTH_ENDPOINT);
+      url.searchParams.set("client_id", clientId);
+      url.searchParams.set("scope", SCOPE);
+      url.searchParams.set("redirect_uri", REDIRECT_URI);
+      url.searchParams.set("response_type", "code");
+      url.searchParams.set("state", state);
+      window.location.href = url.toString();
+    });
+  </script>
+</body>
+</html>

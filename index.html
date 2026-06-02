@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Littlejohn Partners — QuickBooks Connector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site"><span class="dot"></span><strong>Littlejohn Partners</strong></header>
+
+    <h1>QuickBooks Online Connector</h1>
+    <p class="muted">A private integration used by Littlejohn Partners to securely connect its own
+    QuickBooks Online company to internal bookkeeping and reporting tools.</p>
+
+    <div class="card">
+      <h2 style="margin-top:0">What this is</h2>
+      <p>This application authorizes Littlejohn Partners to access its own QuickBooks Online
+      accounting data (such as invoices, customers, transactions, and financial reports) for
+      internal financial management and automation. It is not a public product and is not
+      offered to outside customers.</p>
+      <a class="btn" href="connect.html">Connect to QuickBooks</a>
+    </div>
+
+    <h2>How it works</h2>
+    <ol>
+      <li>You authorize the app against your QuickBooks Online company via Intuit's secure sign-in.</li>
+      <li>Intuit returns an authorization code to this site.</li>
+      <li>The code is exchanged — locally and privately — for access tokens used by our internal tooling.</li>
+    </ol>
+
+    <p class="muted"><small>We never see or store your Intuit password. Authorization is handled
+    entirely by Intuit's OAuth 2.0 sign-in.</small></p>
+
+    <nav class="nav">
+      <a href="connect.html">Connect</a>
+      <a href="disconnect.html">Disconnect</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="eula.html">End User License Agreement</a>
+    </nav>
+  </div>
+</body>
+</html>

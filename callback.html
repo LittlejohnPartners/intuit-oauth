@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authorization Result — Littlejohn Partners</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site"><span class="dot"></span><strong>Littlejohn Partners</strong></header>
+
+    <h1>Authorization result</h1>
+    <div id="content"></div>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="connect.html">Try again</a>
+    </nav>
+  </div>
+
+  <script>
+    const qs = new URLSearchParams(location.search);
+    const code = qs.get("code");
+    const realmId = qs.get("realmId");
+    const state = qs.get("state");
+    const error = qs.get("error");
+    const errorDesc = qs.get("error_description");
+    const el = document.getElementById("content");
+
+    function field(label, value) {
+      return `<label>${label}</label>
+        <div class="field"><span class="val">${value}</span>
+        <button class="copy" data-v="${value.replace(/"/g,'&quot;')}">Copy</button></div>`;
+    }
+
+    if (error) {
+      el.innerHTML = `<div class="banner err"><strong>Authorization failed:</strong> ${error}${errorDesc ? " — " + errorDesc : ""}</div>`;
+    } else if (code && realmId) {
+      const expected = sessionStorage.getItem("qbo_oauth_state");
+      const stateOk = !expected || expected === state;
+      el.innerHTML = `
+        <div class="banner ok">Authorized successfully. Copy the two values below and paste them
+        back into your operator's console to finish the connection.</div>
+        ${field("Authorization code (single-use, expires in ~10 min)", code)}
+        ${field("Realm ID (your QuickBooks company ID)", realmId)}
+        ${!stateOk ? '<div class="banner warn">Note: the returned <code>state</code> did not match this browser session. If you did not just start this flow here, do not use these values.</div>' : ''}
+        <p class="muted"><small>These values are shown only in your browser. The authorization code
+        cannot be used without the app's Client Secret, which is never present on this site.</small></p>`;
+      document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+        navigator.clipboard.writeText(b.getAttribute("data-v"));
+        b.textContent = "Copied";
+        setTimeout(() => b.textContent = "Copy", 1500);
+      }));
+    } else {
+      el.innerHTML = `<div class="banner warn">No authorization data found in the URL. Start from the
+      <a href="connect.html">Connect</a> page.</div>`;
+    }
+  </script>
+</body>
+</html>
